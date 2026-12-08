@@ -1,9 +1,12 @@
 import './App.css';
+import Layout from './Components/Layout';
+import Navbar from './Components/Navbar';
 
 function App() {
   return (
-    <div className="App bg-black">
-      <h1 className='bg-black text-white'>hello</h1>
+    <div className="min-h-screen bg-[#FAF9F6] text-[#141414]">
+      <Navbar />
+      <Layout />
     </div>
   );
 }
