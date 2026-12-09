@@ -1,4 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const NAV_LINKS = [
   { label: 'The craft', href: '#craft' },
@@ -9,6 +13,97 @@ const NAV_LINKS = [
 function Navbar({ isDark = false }) {
   const [activeLink, setActiveLink] = useState('The craft');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const scrollTargetRef = useRef(null);
+  const scrollTimeoutRef = useRef(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (scrollTargetRef.current !== null) {
+        if (Math.abs(window.scrollY - scrollTargetRef.current) <= 4) {
+          scrollTargetRef.current = null;
+        } else {
+          return;
+        }
+      }
+
+      const header = document.querySelector('header');
+      const headerHeight = header ? header.offsetHeight : 0;
+      const triggers = ScrollTrigger.getAll();
+
+      let currentLabel = 'The craft';
+      for (const link of NAV_LINKS) {
+        const id = link.href.replace(/^#/, '');
+        const el = document.getElementById(id);
+        if (!el) continue;
+
+        const trigger = triggers.find((st) => st.trigger === el);
+        if (trigger) {
+          if (window.scrollY >= trigger.start - 2) {
+            currentLabel = link.label;
+          }
+        } else {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= headerHeight + 24) {
+            currentLabel = link.label;
+          }
+        }
+      }
+
+      setActiveLink(currentLabel);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+    };
+  }, []);
+
+  const handleNavClick = (e, href, label) => {
+    e.preventDefault();
+    setMobileMenuOpen(false);
+    if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+
+    if (href === '#top') {
+      setActiveLink('The craft');
+      scrollTargetRef.current = 0;
+      scrollTimeoutRef.current = setTimeout(() => {
+        scrollTargetRef.current = null;
+      }, 900);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (label) {
+      setActiveLink(label);
+    }
+
+    const targetId = href.replace(/^#/, '');
+    const targetEl = document.getElementById(targetId);
+    if (!targetEl) return;
+
+    const header = document.querySelector('header');
+    const headerHeight = header ? header.offsetHeight : 0;
+    const trigger = ScrollTrigger.getAll().find((st) => st.trigger === targetEl);
+
+    const targetY = trigger
+      ? trigger.start === 0
+        ? 0
+        : Math.ceil(trigger.start) + 2
+      : Math.max(
+          0,
+          targetEl.getBoundingClientRect().top + window.scrollY - headerHeight
+        );
+
+    scrollTargetRef.current = targetY;
+    scrollTimeoutRef.current = setTimeout(() => {
+      scrollTargetRef.current = null;
+    }, 900);
+    window.scrollTo({
+      top: targetY,
+      behavior: 'smooth',
+    });
+  };
 
   return (
     <header
@@ -26,6 +121,7 @@ function Navbar({ isDark = false }) {
         <div className="flex items-center gap-16 lg:gap-24">
           <a
             href="#top"
+            onClick={(e) => handleNavClick(e, '#top', 'The craft')}
             className="group flex flex-col leading-none focus:outline-none"
           >
             <span
@@ -51,7 +147,7 @@ function Navbar({ isDark = false }) {
                 <li key={link.label}>
                   <a
                     href={link.href}
-                    onClick={() => setActiveLink(link.label)}
+                    onClick={(e) => handleNavClick(e, link.href, link.label)}
                     className={`relative py-2 text-sm transition-colors duration-200 ${
                       isActive
                         ? isDark
@@ -79,6 +175,7 @@ function Navbar({ isDark = false }) {
         <div className="flex items-center gap-4">
           <a
             href="#book"
+            onClick={(e) => handleNavClick(e, '#book')}
             className={`group hidden sm:inline-flex items-center gap-2.5 border px-5 py-2.5 text-sm font-medium transition-colors duration-200 ${
               isDark
                 ? 'border-[#FAF9F6]/70 text-[#FAF9F6] hover:bg-[#FAF9F6] hover:text-[#141414]'
@@ -152,10 +249,7 @@ function Navbar({ isDark = false }) {
                 <li key={link.label}>
                   <a
                     href={link.href}
-                    onClick={() => {
-                      setActiveLink(link.label);
-                      setMobileMenuOpen(false);
-                    }}
+                    onClick={(e) => handleNavClick(e, link.href, link.label)}
                     className={`inline-block pb-1 text-base ${
                       isActive
                         ? isDark
@@ -174,7 +268,7 @@ function Navbar({ isDark = false }) {
           </ul>
           <a
             href="#book"
-            onClick={() => setMobileMenuOpen(false)}
+            onClick={(e) => handleNavClick(e, '#book')}
             className={`mt-5 inline-flex w-full items-center justify-center gap-2 border px-5 py-2.5 text-sm font-medium transition-colors duration-200 ${
               isDark
                 ? 'border-[#FAF9F6]/70 text-[#FAF9F6] hover:bg-[#FAF9F6] hover:text-[#141414]'

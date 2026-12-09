@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import heroVideo from '../Assets/Images/Hero-video.mp4';
+import heroVideo from '../Assets/Videos/Hero-video.mp4';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -202,11 +202,10 @@ function Hero() {
 
   return (
     <section
-      id="top"
+      id="craft"
       ref={sectionRef}
-      className={`relative z-20 flex min-h-[calc(100vh-73px)] w-full items-stretch overflow-hidden bg-[#FAF9F6] text-[#141414] transition-opacity duration-300 ${
-        isCompleted ? 'pointer-events-none opacity-0' : 'opacity-100'
-      }`}
+      className={`relative z-20 flex min-h-[calc(100vh-73px)] w-full items-stretch overflow-hidden bg-[#FAF9F6] text-[#141414] transition-opacity duration-300 ${isCompleted ? 'pointer-events-none opacity-0' : 'opacity-100'
+        }`}
     >
       {/* Full-Screen Scroll-Driven Video Frame Background */}
       <div className="pointer-events-none absolute inset-0">
@@ -238,11 +237,10 @@ function Hero() {
 
           <div
             aria-hidden={isScrolledPast}
-            className={`transition-all duration-300 ${
-              isScrolledPast
-                ? 'pointer-events-none -translate-y-2 opacity-0'
-                : 'translate-y-0 opacity-100'
-            }`}
+            className={`transition-all duration-300 ${isScrolledPast
+              ? 'pointer-events-none -translate-y-2 opacity-0'
+              : 'translate-y-0 opacity-100'
+              }`}
           >
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-[#5A5752] sm:text-base">
               Precision cuts. Considered grooming.
@@ -283,9 +281,8 @@ function Hero() {
         {/* Scroll cue */}
         <div className="mt-8 flex items-center gap-2.5 text-xs text-[#7A756E] lg:mt-0">
           <span
-            className={`inline-block transition-transform duration-300 ${
-              scrollProgress > 0.05 ? 'translate-y-0.5 opacity-60' : 'animate-bounce'
-            }`}
+            className={`inline-block transition-transform duration-300 ${scrollProgress > 0.05 ? 'translate-y-0.5 opacity-60' : 'animate-bounce'
+              }`}
             aria-hidden="true"
           >
             ↓

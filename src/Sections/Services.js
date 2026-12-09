@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import servicesVideo from '../Assets/Images/Services-video.mp4';
+import servicesVideo from '../Assets/Videos/Services-video.mp4';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -247,11 +247,10 @@ function Services({ onHeaderThemeChange }) {
               <div
                 key={beat.id}
                 aria-hidden={!isActive}
-                className={`flex flex-col items-start transition-all duration-500 ${
-                  isActive
-                    ? 'relative translate-y-0 opacity-100'
-                    : 'pointer-events-none absolute inset-0 -translate-y-3 opacity-0'
-                }`}
+                className={`flex flex-col items-start transition-all duration-500 ${isActive
+                  ? 'relative translate-y-0 opacity-100'
+                  : 'pointer-events-none absolute inset-0 -translate-y-3 opacity-0'
+                  }`}
               >
                 <div className="mb-6 flex items-center gap-3">
                   <span className="h-[1px] w-7 bg-[#B8864B]" aria-hidden="true" />
@@ -299,9 +298,8 @@ function Services({ onHeaderThemeChange }) {
         {/* Scroll cue */}
         <div className="mt-8 flex items-center gap-2.5 text-xs text-[#C8C2B8] lg:mt-0">
           <span
-            className={`inline-block transition-transform duration-300 ${
-              scrollProgress > 0.05 ? 'translate-y-0.5 opacity-70' : 'animate-bounce'
-            }`}
+            className={`inline-block transition-transform duration-300 ${scrollProgress > 0.05 ? 'translate-y-0.5 opacity-70' : 'animate-bounce'
+              }`}
             aria-hidden="true"
           >
             ↓
