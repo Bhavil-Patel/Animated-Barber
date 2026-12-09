@@ -1,8 +1,13 @@
 import React from 'react'
+import Hero from '../Sections/Hero'
+import Services from '../Sections/Services'
 
-function Layout() {
+function Layout({ onHeaderThemeChange }) {
     return (
-        <div>Layout</div>
+        <div>
+            <Hero />
+            <Services onHeaderThemeChange={onHeaderThemeChange} />
+        </div>
     )
 }
 
