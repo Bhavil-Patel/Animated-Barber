@@ -31,12 +31,19 @@ function keyOutWhiteBackground(ctx, width, height) {
   ctx.putImageData(imageData, 0, 0);
 }
 
-function Hero() {
+function Hero({ onVideoProgress, onVideoLoaded }) {
   const sectionRef = useRef(null);
   const canvasRef = useRef(null);
   const framesRef = useRef([]);
   const currentFrameRef = useRef(-1);
   const progressRef = useRef(0);
+  const videoProgressCallbackRef = useRef(onVideoProgress);
+  const videoLoadedCallbackRef = useRef(onVideoLoaded);
+
+  useEffect(() => {
+    videoProgressCallbackRef.current = onVideoProgress;
+    videoLoadedCallbackRef.current = onVideoLoaded;
+  }, [onVideoProgress, onVideoLoaded]);
 
   const [framesReady, setFramesReady] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -121,6 +128,7 @@ function Hero() {
 
           extracted.push(offscreen);
           framesRef.current = extracted;
+          videoProgressCallbackRef.current?.((i + 1) / totalFrames);
 
           if (i === 0) {
             drawFrame(0);
@@ -134,11 +142,16 @@ function Hero() {
 
         if (!cancelled) {
           setFramesReady(true);
+          videoProgressCallbackRef.current?.(1);
+          videoLoadedCallbackRef.current?.();
           const finalIndex = Math.round(progressRef.current * (extracted.length - 1));
           drawFrame(finalIndex);
         }
       } catch (err) {
-        // Ignore aborted extraction on unmount
+        if (!cancelled) {
+          videoProgressCallbackRef.current?.(1);
+          videoLoadedCallbackRef.current?.();
+        }
       }
     };
 

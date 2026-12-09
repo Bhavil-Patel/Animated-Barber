@@ -47,13 +47,15 @@ function getActiveBeatIndex(progress) {
   return 2;
 }
 
-function Services({ onHeaderThemeChange }) {
+function Services({ onHeaderThemeChange, onVideoProgress, onVideoLoaded }) {
   const sectionRef = useRef(null);
   const canvasRef = useRef(null);
   const framesRef = useRef([]);
   const currentFrameRef = useRef(-1);
   const progressRef = useRef(0);
   const themeCallbackRef = useRef(onHeaderThemeChange);
+  const videoProgressCallbackRef = useRef(onVideoProgress);
+  const videoLoadedCallbackRef = useRef(onVideoLoaded);
 
   const [framesReady, setFramesReady] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -61,7 +63,9 @@ function Services({ onHeaderThemeChange }) {
 
   useEffect(() => {
     themeCallbackRef.current = onHeaderThemeChange;
-  }, [onHeaderThemeChange]);
+    videoProgressCallbackRef.current = onVideoProgress;
+    videoLoadedCallbackRef.current = onVideoLoaded;
+  }, [onHeaderThemeChange, onVideoProgress, onVideoLoaded]);
 
   const drawFrame = (index) => {
     const canvas = canvasRef.current;
@@ -144,6 +148,7 @@ function Services({ onHeaderThemeChange }) {
 
           extracted.push(offscreen);
           framesRef.current = extracted;
+          videoProgressCallbackRef.current?.((i + 1) / totalFrames);
 
           if (i === 0) {
             drawFrame(0);
@@ -157,11 +162,16 @@ function Services({ onHeaderThemeChange }) {
 
         if (!cancelled) {
           setFramesReady(true);
+          videoProgressCallbackRef.current?.(1);
+          videoLoadedCallbackRef.current?.();
           const finalIndex = Math.round(progressRef.current * (extracted.length - 1));
           drawFrame(finalIndex);
         }
       } catch (err) {
-        // Ignore aborted extraction on unmount
+        if (!cancelled) {
+          videoProgressCallbackRef.current?.(1);
+          videoLoadedCallbackRef.current?.();
+        }
       }
     };
 
