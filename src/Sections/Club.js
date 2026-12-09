@@ -185,11 +185,13 @@ function Club() {
     return () => ctx.revert();
   }, []);
 
+  const showCopy = scrollProgress >= 0.2;
+
   return (
     <section
       id="club"
       ref={sectionRef}
-      className="relative z-10 flex min-h-[calc(100vh-73px)] w-full items-stretch overflow-hidden bg-[#FAF9F6] text-[#141414]"
+      className="relative z-[5] -mt-[calc(100vh-73px)] flex min-h-[calc(100vh-73px)] w-full items-stretch overflow-hidden bg-[#FAF9F6] text-[#141414]"
     >
       {/* Full-Screen Scroll-Driven Video Frame Background */}
       <div className="pointer-events-none absolute inset-0">
@@ -203,7 +205,14 @@ function Club() {
 
       {/* Foreground Left Editorial Copy & CTA */}
       <div className="relative z-10 flex w-full flex-col justify-between px-6 py-10 md:px-12 lg:w-1/2 lg:py-12">
-        <div className="my-auto flex flex-col items-start">
+        <div
+          aria-hidden={!showCopy}
+          className={`my-auto flex flex-col items-start transition-all duration-500 ${
+            showCopy
+              ? 'translate-y-0 opacity-100'
+              : 'pointer-events-none translate-y-4 opacity-0'
+          }`}
+        >
           <div className="mb-6 flex items-center gap-3">
             <span className="h-[1px] w-7 bg-[#B8864B]" aria-hidden="true" />
             <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#5A5752]">
@@ -225,6 +234,7 @@ function Club() {
           <div className="mt-8 flex flex-col items-start gap-3">
             <a
               href="#book"
+              tabIndex={showCopy ? 0 : -1}
               className="group inline-flex items-center gap-3 bg-[#141414] px-6 py-3.5 text-sm font-medium text-[#FAF9F6] transition-colors duration-200 hover:bg-[#2A2927]"
             >
               <span>Book a chair</span>

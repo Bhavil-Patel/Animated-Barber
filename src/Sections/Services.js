@@ -57,6 +57,7 @@ function Services({ onHeaderThemeChange }) {
 
   const [framesReady, setFramesReady] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isCompleted, setIsCompleted] = useState(false);
 
   useEffect(() => {
     themeCallbackRef.current = onHeaderThemeChange;
@@ -191,8 +192,14 @@ function Services({ onHeaderThemeChange }) {
         scrub: true,
         anticipatePin: 1,
         onEnter: () => themeCallbackRef.current?.(true),
-        onEnterBack: () => themeCallbackRef.current?.(true),
-        onLeave: () => themeCallbackRef.current?.(false),
+        onEnterBack: () => {
+          themeCallbackRef.current?.(true);
+          setIsCompleted(false);
+        },
+        onLeave: () => {
+          themeCallbackRef.current?.(false);
+          setIsCompleted(true);
+        },
         onLeaveBack: () => themeCallbackRef.current?.(false),
         onUpdate: (self) => {
           progressRef.current = self.progress;
@@ -222,7 +229,9 @@ function Services({ onHeaderThemeChange }) {
     <section
       id="services"
       ref={sectionRef}
-      className="relative z-10 -mt-[calc(100vh-73px)] flex min-h-[calc(100vh-73px)] w-full items-stretch overflow-hidden bg-black text-[#FAF9F6]"
+      className={`relative z-10 -mt-[calc(100vh-73px)] flex min-h-[calc(100vh-73px)] w-full items-stretch overflow-hidden bg-black text-[#FAF9F6] transition-opacity duration-300 ${
+        isCompleted ? 'pointer-events-none opacity-0' : 'opacity-100'
+      }`}
     >
       {/* Full-Screen Scroll-Driven Video Frame Canvas */}
       <div className="pointer-events-none absolute inset-0">
