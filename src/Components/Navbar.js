@@ -6,15 +6,21 @@ const NAV_LINKS = [
   { label: 'The club', href: '#club' },
 ];
 
-function Navbar() {
+function Navbar({ isDark = false }) {
   const [activeLink, setActiveLink] = useState('The craft');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#FAF9F6]/95 backdrop-blur-sm border-b border-[#E6E2DA]">
+    <header
+      className={`sticky top-0 z-50 w-full backdrop-blur-sm border-b transition-colors duration-300 ${
+        isDark
+          ? 'bg-black border-white/15 text-[#FAF9F6]'
+          : 'bg-[#FAF9F6]/95 border-[#E6E2DA] text-[#141414]'
+      }`}
+    >
       <nav
         aria-label="Primary"
-        className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 md:px-12"
+        className="mx-auto flex items-center justify-between px-6 py-4 md:px-12"
       >
         {/* Left: Brand + Desktop Links */}
         <div className="flex items-center gap-16 lg:gap-24">
@@ -22,10 +28,18 @@ function Navbar() {
             href="#top"
             className="group flex flex-col leading-none focus:outline-none"
           >
-            <span className="text-lg md:text-xl font-extrabold tracking-tight text-[#141414] uppercase">
+            <span
+              className={`text-lg md:text-xl font-extrabold tracking-tight uppercase transition-colors duration-300 ${
+                isDark ? 'text-[#FAF9F6]' : 'text-[#141414]'
+              }`}
+            >
               AFTERHOURS
             </span>
-            <span className="mt-1 text-[9px] md:text-[10px] font-medium tracking-[0.22em] text-[#5A5752] uppercase">
+            <span
+              className={`mt-1 text-[9px] md:text-[10px] font-medium tracking-[0.22em] uppercase transition-colors duration-300 ${
+                isDark ? 'text-[#A8A39B]' : 'text-[#5A5752]'
+              }`}
+            >
               BARBER CLUB
             </span>
           </a>
@@ -40,8 +54,12 @@ function Navbar() {
                     onClick={() => setActiveLink(link.label)}
                     className={`relative py-2 text-sm transition-colors duration-200 ${
                       isActive
-                        ? 'font-medium text-[#141414]'
-                        : 'font-normal text-[#4A4843] hover:text-[#141414]'
+                        ? isDark
+                          ? 'font-medium text-[#FAF9F6]'
+                          : 'font-medium text-[#141414]'
+                        : isDark
+                          ? 'font-normal text-[#B5AFA6] hover:text-[#FAF9F6]'
+                          : 'font-normal text-[#4A4843] hover:text-[#141414]'
                     }`}
                   >
                     {link.label}
@@ -61,7 +79,11 @@ function Navbar() {
         <div className="flex items-center gap-4">
           <a
             href="#book"
-            className="group hidden sm:inline-flex items-center gap-2.5 border border-[#1C1C1C] px-5 py-2.5 text-sm font-medium text-[#141414] transition-colors duration-200 hover:bg-[#141414] hover:text-[#FAF9F6]"
+            className={`group hidden sm:inline-flex items-center gap-2.5 border px-5 py-2.5 text-sm font-medium transition-colors duration-200 ${
+              isDark
+                ? 'border-[#FAF9F6]/70 text-[#FAF9F6] hover:bg-[#FAF9F6] hover:text-[#141414]'
+                : 'border-[#1C1C1C] text-[#141414] hover:bg-[#141414] hover:text-[#FAF9F6]'
+            }`}
           >
             <span>Book a chair</span>
             <svg
@@ -85,7 +107,9 @@ function Navbar() {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label="Toggle navigation menu"
-            className="inline-flex items-center justify-center p-2 text-[#141414] md:hidden focus:outline-none"
+            className={`inline-flex items-center justify-center p-2 md:hidden focus:outline-none transition-colors duration-200 ${
+              isDark ? 'text-[#FAF9F6]' : 'text-[#141414]'
+            }`}
           >
             {mobileMenuOpen ? (
               <svg
@@ -114,7 +138,13 @@ function Navbar() {
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="border-t border-[#E6E2DA] bg-[#FAF9F6] px-6 py-5 md:hidden">
+        <div
+          className={`border-t px-6 py-5 md:hidden transition-colors duration-300 ${
+            isDark
+              ? 'border-white/15 bg-black text-[#FAF9F6]'
+              : 'border-[#E6E2DA] bg-[#FAF9F6] text-[#141414]'
+          }`}
+        >
           <ul className="flex flex-col gap-4">
             {NAV_LINKS.map((link) => {
               const isActive = activeLink === link.label;
@@ -128,8 +158,12 @@ function Navbar() {
                     }}
                     className={`inline-block pb-1 text-base ${
                       isActive
-                        ? 'border-b border-[#B8864B] font-medium text-[#141414]'
-                        : 'text-[#4A4843] hover:text-[#141414]'
+                        ? isDark
+                          ? 'border-b border-[#B8864B] font-medium text-[#FAF9F6]'
+                          : 'border-b border-[#B8864B] font-medium text-[#141414]'
+                        : isDark
+                          ? 'text-[#B5AFA6] hover:text-[#FAF9F6]'
+                          : 'text-[#4A4843] hover:text-[#141414]'
                     }`}
                   >
                     {link.label}
@@ -141,7 +175,11 @@ function Navbar() {
           <a
             href="#book"
             onClick={() => setMobileMenuOpen(false)}
-            className="mt-5 inline-flex w-full items-center justify-center gap-2 border border-[#1C1C1C] px-5 py-2.5 text-sm font-medium text-[#141414] transition-colors duration-200 hover:bg-[#141414] hover:text-[#FAF9F6]"
+            className={`mt-5 inline-flex w-full items-center justify-center gap-2 border px-5 py-2.5 text-sm font-medium transition-colors duration-200 ${
+              isDark
+                ? 'border-[#FAF9F6]/70 text-[#FAF9F6] hover:bg-[#FAF9F6] hover:text-[#141414]'
+                : 'border-[#1C1C1C] text-[#141414] hover:bg-[#141414] hover:text-[#FAF9F6]'
+            }`}
           >
             <span>Book a chair</span>
             <svg

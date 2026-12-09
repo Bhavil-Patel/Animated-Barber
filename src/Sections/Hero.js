@@ -41,6 +41,7 @@ function Hero() {
   const [framesReady, setFramesReady] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [isScrolledPast, setIsScrolledPast] = useState(false);
+  const [isCompleted, setIsCompleted] = useState(false);
 
   const drawFrame = (index) => {
     const canvas = canvasRef.current;
@@ -178,6 +179,8 @@ function Hero() {
         pin: true,
         scrub: true,
         anticipatePin: 1,
+        onLeave: () => setIsCompleted(true),
+        onEnterBack: () => setIsCompleted(false),
         onUpdate: (self) => {
           progressRef.current = self.progress;
           setScrollProgress(self.progress);
@@ -201,7 +204,9 @@ function Hero() {
     <section
       id="top"
       ref={sectionRef}
-      className="relative flex min-h-[calc(100vh-73px)] w-full items-stretch overflow-hidden bg-[#FAF9F6] text-[#141414]"
+      className={`relative z-20 flex min-h-[calc(100vh-73px)] w-full items-stretch overflow-hidden bg-[#FAF9F6] text-[#141414] transition-opacity duration-300 ${
+        isCompleted ? 'pointer-events-none opacity-0' : 'opacity-100'
+      }`}
     >
       {/* Full-Screen Scroll-Driven Video Frame Background */}
       <div className="pointer-events-none absolute inset-0">
