@@ -12,7 +12,7 @@ const Club = forwardRef(function Club(
 
   const { canvasRef, framesReady, drawProgress } = useVideoFrames({
     src: clubVideo,
-    targetFps: 24,
+    targetFps: 30,
     keyOutWhite: true,
     onProgress: onVideoProgress,
     onLoaded: onVideoLoaded,
@@ -44,10 +44,10 @@ const Club = forwardRef(function Club(
 
   useImperativeHandle(ref, () => ({
     playEnter: async () => {
-      await animateTo(0, 1, 1.6, 'none');
+      await animateTo(0, 1, 2.8, 'none');
     },
     playExitToPrev: async () => {
-      await animateTo(1, 0, 1.4, 'none');
+      await animateTo(1, 0, 2.4, 'none');
     },
   }));
 
