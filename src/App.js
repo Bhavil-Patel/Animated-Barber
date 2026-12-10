@@ -1,15 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import './App.css';
 import Layout from './Components/Layout';
 import LoadingScreen from './Components/LoadingScreen';
 import Navbar from './Components/Navbar';
 
-gsap.registerPlugin(ScrollTrigger);
-
 function App() {
   const [isDarkHeader, setIsDarkHeader] = useState(false);
+  const [activeSection, setActiveSection] = useState(0);
+  const navigateRef = useRef(null);
+
   const [videoProgress, setVideoProgress] = useState({
     hero: 0,
     services: 0,
@@ -39,23 +38,31 @@ function App() {
   const totalProgress = ((videoProgress.hero + videoProgress.services + videoProgress.club) / 3) * 100;
 
   useEffect(() => {
-    if (!allVideosLoaded) {
-      const prevOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = prevOverflow;
-      };
-    }
-    document.body.style.overflow = '';
-    ScrollTrigger.refresh();
-    return undefined;
-  }, [allVideosLoaded]);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, []);
+
+  const handleNavigate = useCallback((sectionIndex) => {
+    navigateRef.current?.(sectionIndex);
+  }, []);
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#141414]">
+    <div className="flex h-screen w-full flex-col overflow-hidden bg-[#FAF9F6] text-[#141414]">
       <LoadingScreen progress={totalProgress} isLoaded={allVideosLoaded} />
-      {allVideosLoaded && <Navbar isDark={isDarkHeader} />}
+      {allVideosLoaded && (
+        <Navbar
+          isDark={isDarkHeader}
+          activeSection={activeSection}
+          onNavigate={handleNavigate}
+        />
+      )}
       <Layout
+        isReady={allVideosLoaded}
+        navigateRef={navigateRef}
+        onSectionChange={setActiveSection}
         onHeaderThemeChange={setIsDarkHeader}
         onVideoProgress={handleVideoProgress}
         onVideoLoaded={handleVideoLoaded}

@@ -1,212 +1,67 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import clubVideo from '../Assets/Videos/Club-video.mp4';
+import { useVideoFrames } from '../hooks/useVideoFrames';
 
-gsap.registerPlugin(ScrollTrigger);
+const Club = forwardRef(function Club(
+  { isActive, onVideoProgress, onVideoLoaded },
+  ref
+) {
+  const tweenRef = useRef(null);
+  const [animProgress, setAnimProgress] = useState(0);
 
-const TARGET_FPS = 24;
+  const { canvasRef, framesReady, drawProgress } = useVideoFrames({
+    src: clubVideo,
+    targetFps: 24,
+    keyOutWhite: true,
+    onProgress: onVideoProgress,
+    onLoaded: onVideoLoaded,
+  });
 
-function keyOutWhiteBackground(ctx, width, height) {
-  const imageData = ctx.getImageData(0, 0, width, height);
-  const data = imageData.data;
-
-  for (let i = 0; i < data.length; i += 4) {
-    const r = data[i];
-    const g = data[i + 1];
-    const b = data[i + 2];
-    const minChannel = Math.min(r, g, b);
-    const maxChannel = Math.max(r, g, b);
-    const spread = maxChannel - minChannel;
-
-    if (spread <= 24) {
-      if (minChannel >= 226) {
-        data[i + 3] = 0;
-      } else if (minChannel > 202) {
-        data[i + 3] = Math.round(((226 - minChannel) / 24) * 255);
+  const animateTo = (from, to, duration, ease = 'power2.out') =>
+    new Promise((resolve) => {
+      if (tweenRef.current) {
+        tweenRef.current.kill();
       }
-    }
-  }
+      const proxy = { progress: from };
+      setAnimProgress(from);
+      drawProgress(from);
 
-  ctx.putImageData(imageData, 0, 0);
-}
-
-function Club({ onVideoProgress, onVideoLoaded }) {
-  const sectionRef = useRef(null);
-  const canvasRef = useRef(null);
-  const framesRef = useRef([]);
-  const currentFrameRef = useRef(-1);
-  const progressRef = useRef(0);
-  const videoProgressCallbackRef = useRef(onVideoProgress);
-  const videoLoadedCallbackRef = useRef(onVideoLoaded);
-
-  useEffect(() => {
-    videoProgressCallbackRef.current = onVideoProgress;
-    videoLoadedCallbackRef.current = onVideoLoaded;
-  }, [onVideoProgress, onVideoLoaded]);
-
-  const [framesReady, setFramesReady] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
-
-  const drawFrame = (index) => {
-    const canvas = canvasRef.current;
-    const frames = framesRef.current;
-    if (!canvas || !frames.length) return;
-
-    const clampedIndex = Math.max(0, Math.min(frames.length - 1, index));
-    if (clampedIndex === currentFrameRef.current) return;
-
-    const frame = frames[clampedIndex];
-    if (!frame) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    if (canvas.width !== frame.width || canvas.height !== frame.height) {
-      canvas.width = frame.width;
-      canvas.height = frame.height;
-    }
-
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(frame, 0, 0);
-    currentFrameRef.current = clampedIndex;
-  };
-
-  // Extract frames from Club-video.mp4 into offscreen canvases for instant forward/backward scrubbing
-  useEffect(() => {
-    let cancelled = false;
-    const video = document.createElement('video');
-    video.src = clubVideo;
-    video.muted = true;
-    video.playsInline = true;
-    video.preload = 'auto';
-
-    const waitForEvent = (el, eventName) =>
-      new Promise((resolve) => {
-        const handler = () => {
-          el.removeEventListener(eventName, handler);
+      tweenRef.current = gsap.to(proxy, {
+        progress: to,
+        duration,
+        ease,
+        onUpdate: () => {
+          setAnimProgress(proxy.progress);
+          drawProgress(proxy.progress);
+        },
+        onComplete: () => {
+          tweenRef.current = null;
           resolve();
-        };
-        el.addEventListener(eventName, handler);
-      });
-
-    const extractFrames = async () => {
-      try {
-        if (video.readyState < 2) {
-          await waitForEvent(video, 'loadeddata');
-        }
-        if (cancelled) return;
-
-        const duration = video.duration || 1;
-        const width = video.videoWidth || 640;
-        const height = video.videoHeight || 360;
-        const totalFrames = Math.max(24, Math.round(duration * TARGET_FPS));
-        const maxTime = Math.max(0, duration - 0.02);
-
-        const extracted = [];
-
-        for (let i = 0; i < totalFrames; i += 1) {
-          if (cancelled) return;
-
-          const time = totalFrames > 1 ? (i / (totalFrames - 1)) * maxTime : 0;
-          if (Math.abs(video.currentTime - time) > 0.001) {
-            video.currentTime = time;
-            await waitForEvent(video, 'seeked');
-            if (cancelled) return;
-          }
-
-          const offscreen = document.createElement('canvas');
-          offscreen.width = width;
-          offscreen.height = height;
-          const offCtx = offscreen.getContext('2d', { willReadFrequently: true });
-          if (offCtx) {
-            offCtx.drawImage(video, 0, 0, width, height);
-            keyOutWhiteBackground(offCtx, width, height);
-          }
-
-          extracted.push(offscreen);
-          framesRef.current = extracted;
-          videoProgressCallbackRef.current?.((i + 1) / totalFrames);
-
-          if (i === 0) {
-            drawFrame(0);
-          } else {
-            const desiredIndex = Math.round(progressRef.current * (totalFrames - 1));
-            if (i === desiredIndex) {
-              drawFrame(i);
-            }
-          }
-        }
-
-        if (!cancelled) {
-          setFramesReady(true);
-          videoProgressCallbackRef.current?.(1);
-          videoLoadedCallbackRef.current?.();
-          const finalIndex = Math.round(progressRef.current * (extracted.length - 1));
-          drawFrame(finalIndex);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          videoProgressCallbackRef.current?.(1);
-          videoLoadedCallbackRef.current?.();
-        }
-      }
-    };
-
-    extractFrames();
-
-    return () => {
-      cancelled = true;
-      video.removeAttribute('src');
-      video.load();
-    };
-  }, []);
-
-  // Pin the club section and scrub extracted frames forward/backward on scroll
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: section,
-        start: () => {
-          const header = document.querySelector('header');
-          const offset = header ? header.offsetHeight : 0;
-          return `top ${offset}px`;
-        },
-        end: '+=160%',
-        pin: true,
-        scrub: true,
-        anticipatePin: 1,
-        onUpdate: (self) => {
-          progressRef.current = self.progress;
-          setScrollProgress(self.progress);
-
-          const frames = framesRef.current;
-          if (!frames.length) return;
-
-          const frameIndex = Math.min(
-            frames.length - 1,
-            Math.max(0, Math.round(self.progress * (frames.length - 1)))
-          );
-          drawFrame(frameIndex);
         },
       });
-    }, sectionRef);
+    });
 
-    return () => ctx.revert();
-  }, []);
+  useImperativeHandle(ref, () => ({
+    playEnter: async () => {
+      await animateTo(0, 1, 1.6, 'none');
+    },
+    playExitToPrev: async () => {
+      await animateTo(1, 0, 1.4, 'none');
+    },
+  }));
 
-  const showCopy = scrollProgress >= 0.2;
+  const showCopy = animProgress >= 0.2;
 
   return (
     <section
       id="club"
-      ref={sectionRef}
-      className="relative z-[5] -mt-[calc(100vh-73px)] flex min-h-[calc(100vh-73px)] w-full items-stretch overflow-hidden bg-[#FAF9F6] text-[#141414]"
+      aria-hidden={!isActive}
+      className={`absolute inset-0 flex h-full w-full items-stretch overflow-hidden bg-[#FAF9F6] text-[#141414] transition-opacity duration-300 ${
+        isActive ? 'z-20 opacity-100' : 'pointer-events-none z-0 opacity-0'
+      }`}
     >
-      {/* Full-Screen Scroll-Driven Video Frame Background */}
+      {/* Full-Screen Video Frame Background */}
       <div className="pointer-events-none absolute inset-0">
         <canvas
           ref={canvasRef}
@@ -247,7 +102,7 @@ function Club({ onVideoProgress, onVideoLoaded }) {
           <div className="mt-8 flex flex-col items-start gap-3">
             <a
               href="#book"
-              tabIndex={showCopy ? 0 : -1}
+              tabIndex={isActive && showCopy ? 0 : -1}
               className="group inline-flex items-center gap-3 bg-[#141414] px-6 py-3.5 text-sm font-medium text-[#FAF9F6] transition-colors duration-200 hover:bg-[#2A2927]"
             >
               <span>Book a chair</span>
@@ -280,18 +135,16 @@ function Club({ onVideoProgress, onVideoLoaded }) {
         {/* Scroll cue */}
         <div className="mt-8 flex items-center gap-2.5 text-xs text-[#7A756E] lg:mt-0">
           <span
-            className={`inline-block transition-transform duration-300 ${
-              scrollProgress > 0.05 ? 'translate-y-0.5 opacity-60' : 'animate-bounce'
-            }`}
+            className="inline-block translate-y-0.5 opacity-60"
             aria-hidden="true"
           >
-            ↓
+            ↑
           </span>
-          <span>Your next chapter starts here</span>
+          <span>Scroll up to revisit the transformation</span>
         </div>
       </div>
     </section>
   );
-}
+});
 
 export default Club;
