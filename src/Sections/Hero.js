@@ -13,7 +13,7 @@ const Hero = forwardRef(function Hero(
   const progressRef = useRef(0);
   const [isExiting, setIsExiting] = useState(false);
 
-  const { canvasRef, framesReady, drawProgress } = useVideoFrames({
+  const { canvasRef, framesReady, drawProgress, clearCanvas } = useVideoFrames({
     src: heroVideo,
     targetFps: 24,
     maxWidth: 720,
@@ -68,6 +68,7 @@ const Hero = forwardRef(function Hero(
       const zoomPromise = animateZoom(EXIT_ZOOM_SCALE, 0.7, 'power2.inOut');
       await new Promise((resolve) => setTimeout(resolve, 150));
       await Promise.all([zoomPromise, animateTo(0, 1, 1.75, 'none')]);
+      clearCanvas();
     },
     playEnterFromNext: async () => {
       if (canvasRef.current) {

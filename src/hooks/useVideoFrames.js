@@ -70,6 +70,16 @@ export function useVideoFrames({
     currentFrameRef.current = clampedIndex;
   }, []);
 
+  const clearCanvas = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    currentFrameRef.current = -1;
+  }, []);
+
   const drawProgress = useCallback(
     (progress) => {
       const frames = framesRef.current;
@@ -214,5 +224,6 @@ export function useVideoFrames({
     canvasRef,
     framesReady,
     drawProgress,
+    clearCanvas,
   };
 }
