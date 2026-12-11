@@ -3,6 +3,12 @@ import gsap from 'gsap';
 import servicesVideo from '../Assets/Videos/Services-video.mp4';
 import { useVideoFrames } from '../hooks/useVideoFrames';
 
+const VIDEO_SPEED = 0.5;
+const ENTER_FROM_PREV_DURATION = 3.8 / VIDEO_SPEED;
+const EXIT_TO_NEXT_DURATION = 1.8 / VIDEO_SPEED;
+const EXIT_TO_PREV_DURATION = 2.0 / VIDEO_SPEED;
+const ENTER_FROM_NEXT_DURATION = 1.8 / VIDEO_SPEED;
+
 const REST_PROGRESS = 0.68;
 
 const SERVICE_BEATS = [
@@ -86,16 +92,16 @@ const Services = forwardRef(function Services(
 
   useImperativeHandle(ref, () => ({
     playEnterFromPrev: async () => {
-      await animateTo(0, REST_PROGRESS, 3.8, 'none');
+      await animateTo(0, REST_PROGRESS, ENTER_FROM_PREV_DURATION, 'none');
     },
     playExitToNext: async () => {
-      await animateTo(REST_PROGRESS, 1, 1.8, 'none');
+      await animateTo(REST_PROGRESS, 1, EXIT_TO_NEXT_DURATION, 'none');
     },
     playExitToPrev: async () => {
-      await animateTo(REST_PROGRESS, 0, 2.0, 'none');
+      await animateTo(REST_PROGRESS, 0, EXIT_TO_PREV_DURATION, 'none');
     },
     playEnterFromNext: async () => {
-      await animateTo(1, REST_PROGRESS, 1.8, 'none');
+      await animateTo(1, REST_PROGRESS, ENTER_FROM_NEXT_DURATION, 'none');
     },
   }));
 
