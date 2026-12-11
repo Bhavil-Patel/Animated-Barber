@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import heroVideo from '../Assets/Videos/Hero-video.mp4';
 import { useVideoFrames } from '../hooks/useVideoFrames';
 
-const EXIT_ZOOM_SCALE = 1.8;
+const EXIT_ZOOM_SCALE = 1.65;
 
 const Hero = forwardRef(function Hero(
   { isActive, onNavigateToServices, onVideoProgress, onVideoLoaded },
@@ -12,12 +12,10 @@ const Hero = forwardRef(function Hero(
   const tweenRef = useRef(null);
   const progressRef = useRef(0);
   const [isExiting, setIsExiting] = useState(false);
-  const [isCanvasHidden, setIsCanvasHidden] = useState(false);
 
-  const { canvasRef, framesReady, drawProgress, clearCanvas } = useVideoFrames({
+  const { canvasRef, framesReady, drawProgress } = useVideoFrames({
     src: heroVideo,
     targetFps: 24,
-    maxWidth: 720,
     keyOutWhite: true,
     onProgress: onVideoProgress,
     onLoaded: onVideoLoaded,
@@ -66,18 +64,14 @@ const Hero = forwardRef(function Hero(
   useImperativeHandle(ref, () => ({
     playExit: async () => {
       setIsExiting(true);
-      setIsCanvasHidden(false);
       const zoomPromise = animateZoom(EXIT_ZOOM_SCALE, 0.7, 'power2.inOut');
       await new Promise((resolve) => setTimeout(resolve, 150));
       await Promise.all([zoomPromise, animateTo(0, 1, 1.75, 'none')]);
-      clearCanvas();
-      setIsCanvasHidden(true);
     },
     playEnterFromNext: async () => {
       if (canvasRef.current) {
         gsap.set(canvasRef.current, { scale: EXIT_ZOOM_SCALE });
       }
-      setIsCanvasHidden(false);
       const videoPromise = animateTo(1, 0, 1.75, 'none');
       await new Promise((resolve) => setTimeout(resolve, 1200));
       setIsExiting(false);
@@ -89,9 +83,8 @@ const Hero = forwardRef(function Hero(
     <section
       id="craft"
       aria-hidden={!isActive}
-      className={`absolute inset-0 flex h-full w-full flex-col overflow-hidden bg-[#FAF9F6] text-[#141414] transition-opacity duration-300 lg:flex-row ${
-        isActive ? 'z-20 opacity-100' : 'pointer-events-none z-0 opacity-0'
-      }`}
+      className={`absolute inset-0 flex h-full w-full flex-col overflow-hidden bg-[#FAF9F6] text-[#141414] transition-opacity duration-300 lg:flex-row ${isActive ? 'z-20 opacity-100' : 'pointer-events-none z-0 opacity-0'
+        }`}
     >
       {/* Left Part: Editorial Copy & CTA */}
       <div className="relative z-10 flex w-full shrink-0 flex-col justify-between px-6 pt-5 pb-3 sm:px-10 sm:pt-8 sm:pb-4 md:px-12 lg:h-full lg:w-1/2 lg:py-12">
@@ -113,11 +106,10 @@ const Hero = forwardRef(function Hero(
 
           <div
             aria-hidden={isExiting}
-            className={`transition-all duration-300 ${
-              isExiting
-                ? 'pointer-events-none -translate-y-2 opacity-0'
-                : 'translate-y-0 opacity-100'
-            }`}
+            className={`transition-all duration-300 ${isExiting
+              ? 'pointer-events-none -translate-y-2 opacity-0'
+              : 'translate-y-0 opacity-100'
+              }`}
           >
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#5A5752] sm:mt-5 sm:text-base lg:mt-6">
               Precision cuts. Considered grooming.
@@ -164,9 +156,8 @@ const Hero = forwardRef(function Hero(
           className="mt-3 flex items-center gap-2.5 text-left text-xs text-[#7A756E] transition-opacity hover:opacity-80 sm:mt-5 lg:mt-0"
         >
           <span
-            className={`inline-block transition-transform duration-300 ${
-              isExiting ? 'translate-y-0.5 opacity-60' : 'animate-bounce'
-            }`}
+            className={`inline-block transition-transform duration-300 ${isExiting ? 'translate-y-0.5 opacity-60' : 'animate-bounce'
+              }`}
             aria-hidden="true"
           >
             ↓
@@ -181,9 +172,7 @@ const Hero = forwardRef(function Hero(
           ref={canvasRef}
           aria-label="Haircut transformation sequence"
           data-ready={framesReady ? 'true' : 'false'}
-          className={`h-full w-auto max-w-none origin-[50%_18%] mix-blend-multiply ${
-            isCanvasHidden ? 'opacity-0' : 'opacity-100'
-          }`}
+          className="h-full w-auto max-w-none origin-[50%_14%] mix-blend-multiply"
         />
       </div>
     </section>

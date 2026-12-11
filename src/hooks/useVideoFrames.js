@@ -3,19 +3,21 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 function keyOutWhiteBackground(ctx, width, height) {
   const imageData = ctx.getImageData(0, 0, width, height);
   const data = imageData.data;
-  const len = data.length;
 
-  for (let i = 0; i < len; i += 4) {
+  for (let i = 0; i < data.length; i += 4) {
     const r = data[i];
     const g = data[i + 1];
     const b = data[i + 2];
-    if (r <= 202 || g <= 202 || b <= 202) continue;
+    const minChannel = Math.min(r, g, b);
+    const maxChannel = Math.max(r, g, b);
+    const spread = maxChannel - minChannel;
 
-    const minChannel = r < g ? (r < b ? r : b) : g < b ? g : b;
-    const maxChannel = r > g ? (r > b ? r : b) : g > b ? g : b;
-    if (maxChannel - minChannel <= 24) {
-      data[i + 3] =
-        minChannel >= 226 ? 0 : Math.round(((226 - minChannel) / 24) * 255);
+    if (spread <= 24) {
+      if (minChannel >= 226) {
+        data[i + 3] = 0;
+      } else if (minChannel > 202) {
+        data[i + 3] = Math.round(((226 - minChannel) / 24) * 255);
+      }
     }
   }
 
@@ -70,16 +72,6 @@ export function useVideoFrames({
     currentFrameRef.current = clampedIndex;
   }, []);
 
-  const clearCanvas = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-    currentFrameRef.current = -1;
-  }, []);
-
   const drawProgress = useCallback(
     (progress) => {
       const frames = framesRef.current;
@@ -126,21 +118,6 @@ export function useVideoFrames({
         const totalFrames = Math.max(24, Math.round(duration * targetFps));
         const maxTime = Math.max(0, duration - 0.02);
         const extracted = [];
-        const supportsBitmap = typeof createImageBitmap === 'function';
-
-        let scratchCanvas = null;
-        let scratchCtx = null;
-        if (keyOutWhite || !supportsBitmap) {
-          scratchCanvas = document.createElement('canvas');
-          scratchCanvas.width = width;
-          scratchCanvas.height = height;
-          scratchCtx = scratchCanvas.getContext(
-            '2d',
-            keyOutWhite ? { willReadFrequently: true } : undefined
-          );
-        }
-
-        let lastReportedProgress = 0;
 
         for (let i = 0; i < totalFrames; i += 1) {
           if (cancelled) return;
@@ -152,44 +129,23 @@ export function useVideoFrames({
             if (cancelled) return;
           }
 
-          let frame;
-          if (!keyOutWhite && supportsBitmap) {
-            frame = await createImageBitmap(video, {
-              resizeWidth: width,
-              resizeHeight: height,
-            });
-          } else if (scratchCtx) {
-            scratchCtx.clearRect(0, 0, width, height);
-            scratchCtx.drawImage(video, 0, 0, width, height);
+          const offscreen = document.createElement('canvas');
+          offscreen.width = width;
+          offscreen.height = height;
+          const offCtx = offscreen.getContext(
+            '2d',
+            keyOutWhite ? { willReadFrequently: true } : undefined
+          );
+          if (offCtx) {
+            offCtx.drawImage(video, 0, 0, width, height);
             if (keyOutWhite) {
-              keyOutWhiteBackground(scratchCtx, width, height);
-            }
-            if (supportsBitmap) {
-              frame = await createImageBitmap(scratchCanvas);
-            } else {
-              const copy = document.createElement('canvas');
-              copy.width = width;
-              copy.height = height;
-              copy.getContext('2d')?.drawImage(scratchCanvas, 0, 0);
-              frame = copy;
+              keyOutWhiteBackground(offCtx, width, height);
             }
           }
 
-          if (cancelled) {
-            frame?.close?.();
-            return;
-          }
-
-          if (frame) {
-            extracted.push(frame);
-            framesRef.current = extracted;
-          }
-
-          const progress = (i + 1) / totalFrames;
-          if (progress - lastReportedProgress >= 0.05 || i === totalFrames - 1) {
-            lastReportedProgress = progress;
-            progressCallbackRef.current?.(progress);
-          }
+          extracted.push(offscreen);
+          framesRef.current = extracted;
+          progressCallbackRef.current?.((i + 1) / totalFrames);
 
           if (i === 0) {
             drawFrame(0);
@@ -213,8 +169,6 @@ export function useVideoFrames({
 
     return () => {
       cancelled = true;
-      framesRef.current.forEach((frame) => frame?.close?.());
-      framesRef.current = [];
       video.removeAttribute('src');
       video.load();
     };
@@ -224,6 +178,5 @@ export function useVideoFrames({
     canvasRef,
     framesReady,
     drawProgress,
-    clearCanvas,
   };
 }
