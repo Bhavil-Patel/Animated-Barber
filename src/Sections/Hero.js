@@ -3,6 +3,8 @@ import gsap from 'gsap';
 import heroVideo from '../Assets/Videos/Hero-video.mp4';
 import { useVideoFrames } from '../hooks/useVideoFrames';
 
+const EXIT_ZOOM_SCALE = 1.65;
+
 const Hero = forwardRef(function Hero(
   { isActive, onNavigateToServices, onVideoProgress, onVideoLoaded },
   ref
@@ -18,6 +20,22 @@ const Hero = forwardRef(function Hero(
     onProgress: onVideoProgress,
     onLoaded: onVideoLoaded,
   });
+
+  const animateZoom = (targetScale, duration = 0.7, ease = 'power2.inOut') =>
+    new Promise((resolve) => {
+      const target = canvasRef.current;
+      if (!target) {
+        resolve();
+        return;
+      }
+      gsap.killTweensOf(target);
+      gsap.to(target, {
+        scale: targetScale,
+        duration,
+        ease,
+        onComplete: resolve,
+      });
+    });
 
   const animateTo = (from, to, duration, ease = 'power1.inOut') =>
     new Promise((resolve) => {
@@ -46,11 +64,18 @@ const Hero = forwardRef(function Hero(
   useImperativeHandle(ref, () => ({
     playExit: async () => {
       setIsExiting(true);
-      await animateTo(0, 1, 5, 'none');
+      const zoomPromise = animateZoom(EXIT_ZOOM_SCALE, 0.7, 'power2.inOut');
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      await Promise.all([zoomPromise, animateTo(0, 1, 1.75, 'none')]);
     },
     playEnterFromNext: async () => {
+      if (canvasRef.current) {
+        gsap.set(canvasRef.current, { scale: EXIT_ZOOM_SCALE });
+      }
+      const videoPromise = animateTo(1, 0, 1.75, 'none');
+      await new Promise((resolve) => setTimeout(resolve, 1200));
       setIsExiting(false);
-      await animateTo(1, 0, 5, 'none');
+      await Promise.all([videoPromise, animateZoom(1, 0.7, 'power2.inOut')]);
     },
   }));
 
@@ -145,12 +170,12 @@ const Hero = forwardRef(function Hero(
       </div>
 
       {/* Right Part: Video Frame Fitted to Height */}
-      <div className="pointer-events-none relative flex min-h-0 w-full flex-1 items-center overflow-hidden lg:h-full lg:w-1/2">
+      <div className="pointer-events-none relative flex min-h-0 w-full flex-1 items-center lg:h-full lg:w-1/2">
         <canvas
           ref={canvasRef}
           aria-label="Haircut transformation sequence"
           data-ready={framesReady ? 'true' : 'false'}
-          className="h-full w-auto max-w-none mix-blend-multiply [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]"
+          className="h-full w-auto max-w-none origin-[50%_14%] mix-blend-multiply"
         />
       </div>
     </section>
