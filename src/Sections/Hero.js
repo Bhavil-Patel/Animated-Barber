@@ -46,11 +46,11 @@ const Hero = forwardRef(function Hero(
   useImperativeHandle(ref, () => ({
     playExit: async () => {
       setIsExiting(true);
-      await animateTo(0, 1, 0.85, 'none');
+      await animateTo(0, 1, 5, 'none');
     },
     playEnterFromNext: async () => {
       setIsExiting(false);
-      await animateTo(1, 0, 0.85, 'none');
+      await animateTo(1, 0, 5, 'none');
     },
   }));
 
@@ -58,31 +58,21 @@ const Hero = forwardRef(function Hero(
     <section
       id="craft"
       aria-hidden={!isActive}
-      className={`absolute inset-0 flex h-full w-full items-stretch overflow-hidden bg-[#FAF9F6] text-[#141414] transition-opacity duration-300 ${
+      className={`absolute inset-0 flex h-full w-full flex-col overflow-hidden bg-[#FAF9F6] text-[#141414] transition-opacity duration-300 lg:flex-row ${
         isActive ? 'z-20 opacity-100' : 'pointer-events-none z-0 opacity-0'
       }`}
     >
-      {/* Full-Screen Video Frame Background */}
-      <div className="pointer-events-none absolute inset-0">
-        <canvas
-          ref={canvasRef}
-          aria-label="Haircut transformation sequence"
-          data-ready={framesReady ? 'true' : 'false'}
-          className="h-full w-full object-cover object-top opacity-35 mix-blend-multiply sm:opacity-50 lg:translate-x-[8%] lg:opacity-100 [mask-image:linear-gradient(to_right,transparent_0%,black_18%,black_94%,transparent_100%)]"
-        />
-      </div>
-
-      {/* Foreground Left Editorial Copy & CTA */}
-      <div className="relative z-10 flex w-full flex-col justify-between px-6 py-10 md:px-12 lg:w-1/2 lg:py-12">
+      {/* Left Part: Editorial Copy & CTA */}
+      <div className="relative z-10 flex w-full shrink-0 flex-col justify-between px-6 pt-5 pb-3 sm:px-10 sm:pt-8 sm:pb-4 md:px-12 lg:h-full lg:w-1/2 lg:py-12">
         <div className="my-auto flex flex-col items-start">
-          <div className="mb-6 flex items-center gap-3">
+          <div className="mb-3 flex items-center gap-3 sm:mb-5 lg:mb-6">
             <span className="h-[1px] w-7 bg-[#B8864B]" aria-hidden="true" />
             <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#5A5752]">
               Good hair. Better days.
             </span>
           </div>
 
-          <h1 className="text-5xl font-extrabold leading-[1.0] tracking-tight text-[#141414] sm:text-6xl lg:text-[4.75rem] xl:text-[5.25rem]">
+          <h1 className="text-4xl font-extrabold leading-[1.0] tracking-tight text-[#141414] sm:text-5xl md:text-6xl lg:text-[4.75rem] xl:text-[5.25rem]">
             <span className="block">A little off.</span>
             <span className="block">A lot</span>
             <span className="block font-serif font-normal italic tracking-normal">
@@ -98,18 +88,18 @@ const Hero = forwardRef(function Hero(
                 : 'translate-y-0 opacity-100'
             }`}
           >
-            <p className="mt-6 max-w-sm text-sm leading-relaxed text-[#5A5752] sm:text-base">
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#5A5752] sm:mt-5 sm:text-base lg:mt-6">
               Precision cuts. Considered grooming.
               <br />
               A fresh start, without the small talk.
             </p>
 
-            <div className="mt-8 flex flex-col items-start gap-3">
+            <div className="mt-4 flex flex-col items-start gap-2 sm:mt-6 sm:gap-3 lg:mt-8">
               <button
                 type="button"
                 onClick={onNavigateToServices}
                 tabIndex={isActive && !isExiting ? 0 : -1}
-                className="group inline-flex items-center gap-3 bg-[#141414] px-6 py-3.5 text-sm font-medium text-[#FAF9F6] transition-colors duration-200 hover:bg-[#2A2927]"
+                className="group inline-flex items-center gap-3 bg-[#141414] px-5 py-3 text-sm font-medium text-[#FAF9F6] transition-colors duration-200 hover:bg-[#2A2927] sm:px-6 sm:py-3.5"
               >
                 <span>Find your new look</span>
                 <svg
@@ -140,7 +130,7 @@ const Hero = forwardRef(function Hero(
           type="button"
           onClick={onNavigateToServices}
           tabIndex={isActive ? 0 : -1}
-          className="mt-8 flex items-center gap-2.5 text-left text-xs text-[#7A756E] transition-opacity hover:opacity-80 lg:mt-0"
+          className="mt-3 flex items-center gap-2.5 text-left text-xs text-[#7A756E] transition-opacity hover:opacity-80 sm:mt-5 lg:mt-0"
         >
           <span
             className={`inline-block transition-transform duration-300 ${
@@ -152,6 +142,16 @@ const Hero = forwardRef(function Hero(
           </span>
           <span>Scroll for the transformation</span>
         </button>
+      </div>
+
+      {/* Right Part: Video Frame Fitted to Height */}
+      <div className="pointer-events-none relative flex min-h-0 w-full flex-1 items-center overflow-hidden lg:h-full lg:w-1/2">
+        <canvas
+          ref={canvasRef}
+          aria-label="Haircut transformation sequence"
+          data-ready={framesReady ? 'true' : 'false'}
+          className="h-full w-auto max-w-none mix-blend-multiply [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]"
+        />
       </div>
     </section>
   );
