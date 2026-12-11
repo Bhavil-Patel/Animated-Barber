@@ -37,6 +37,12 @@ const Hero = forwardRef(function Hero(
       });
     });
 
+  const updateCanvasVisibility = (progress) => {
+    if (!canvasRef.current) return;
+    const opacity = progress <= 0.85 ? 1 : Math.max(0, Math.min(1, (1 - progress) / 0.15));
+    canvasRef.current.style.opacity = String(opacity);
+  };
+
   const animateTo = (from, to, duration, ease = 'power1.inOut') =>
     new Promise((resolve) => {
       if (tweenRef.current) {
@@ -45,6 +51,7 @@ const Hero = forwardRef(function Hero(
       const proxy = { progress: from };
       progressRef.current = from;
       drawProgress(from);
+      updateCanvasVisibility(from);
 
       tweenRef.current = gsap.to(proxy, {
         progress: to,
@@ -53,6 +60,7 @@ const Hero = forwardRef(function Hero(
         onUpdate: () => {
           progressRef.current = proxy.progress;
           drawProgress(proxy.progress);
+          updateCanvasVisibility(proxy.progress);
         },
         onComplete: () => {
           tweenRef.current = null;
