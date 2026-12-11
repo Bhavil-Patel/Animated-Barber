@@ -30,7 +30,7 @@ function LoadingScreen({ progress = 0, isLoaded = false }) {
       role="status"
       aria-live="polite"
       aria-label={`Loading videos, ${clampedProgress}% complete`}
-      className={`fixed inset-0 z-50 flex flex-col justify-between bg-[#FAF9F6] px-6 py-10 text-[#141414] transition-all duration-700 ease-out md:px-12 lg:py-12 ${
+      className={`fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto bg-[#FAF9F6] px-5 py-6 text-[#141414] transition-all duration-700 ease-out sm:px-8 sm:py-10 md:px-12 lg:py-12 ${
         isExiting
           ? 'pointer-events-none -translate-y-3 opacity-0'
           : 'translate-y-0 opacity-100'
@@ -50,8 +50,8 @@ function LoadingScreen({ progress = 0, isLoaded = false }) {
       </div>
 
       {/* Center Editorial Loader */}
-      <div className="my-auto flex max-w-xl flex-col items-start">
-        <div className="mb-8 flex items-center gap-4" aria-hidden="true">
+      <div className="my-auto flex max-w-xl flex-col items-start py-4">
+        <div className="mb-5 flex items-center gap-4 sm:mb-8" aria-hidden="true">
           <div className="relative flex h-10 w-10 items-center justify-center">
             <span className="absolute inset-0 rounded-full border border-[#141414]/15" />
             <span className="absolute inset-0 animate-spin rounded-full border border-transparent border-t-[#B8864B] border-r-[#141414]" />
@@ -62,7 +62,7 @@ function LoadingScreen({ progress = 0, isLoaded = false }) {
           </span>
         </div>
 
-        <h2 className="text-4xl font-extrabold leading-[1.02] tracking-tight text-[#141414] sm:text-5xl lg:text-6xl">
+        <h2 className="text-3xl font-extrabold leading-[1.02] tracking-tight text-[#141414] sm:text-5xl lg:text-6xl">
           <span className="block">Precision</span>
           <span className="block">takes a</span>
           <span className="block font-serif font-normal italic tracking-normal">
@@ -71,7 +71,7 @@ function LoadingScreen({ progress = 0, isLoaded = false }) {
         </h2>
 
         {/* Progress Bar */}
-        <div className="mt-10 w-full max-w-sm">
+        <div className="mt-7 w-full max-w-sm sm:mt-10">
           <div className="h-[2px] w-full overflow-hidden bg-[#141414]/10">
             <div
               className="h-full bg-[#141414] transition-all duration-300 ease-out"

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 const NAV_LINKS = [
   { label: 'The craft', href: '#craft', sectionIndex: 0 },
@@ -8,6 +8,17 @@ const NAV_LINKS = [
 
 function Navbar({ isDark = false, activeSection = 0, onNavigate }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
 
   const handleNavClick = (e, sectionIndex) => {
     e.preventDefault();
@@ -25,10 +36,10 @@ function Navbar({ isDark = false, activeSection = 0, onNavigate }) {
     >
       <nav
         aria-label="Primary"
-        className="mx-auto flex items-center justify-between px-6 py-4 md:px-12"
+        className="mx-auto flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 md:px-10 lg:px-12"
       >
         {/* Left: Brand + Desktop Links */}
-        <div className="flex items-center gap-16 lg:gap-24">
+        <div className="flex items-center gap-8 md:gap-14 lg:gap-24">
           <a
             href="#craft"
             onClick={(e) => handleNavClick(e, 0)}
@@ -146,10 +157,10 @@ function Navbar({ isDark = false, activeSection = 0, onNavigate }) {
       {/* Mobile Menu */}
       {mobileMenuOpen && (
         <div
-          className={`border-t px-6 py-5 md:hidden transition-colors duration-300 ${
+          className={`absolute left-0 right-0 top-full z-50 border-t px-4 py-5 shadow-lg sm:px-6 md:hidden transition-colors duration-300 ${
             isDark
-              ? 'border-white/15 bg-black text-[#FAF9F6]'
-              : 'border-[#E6E2DA] bg-[#FAF9F6] text-[#141414]'
+              ? 'border-white/15 bg-black/95 text-[#FAF9F6]'
+              : 'border-[#E6E2DA] bg-[#FAF9F6]/95 text-[#141414]'
           }`}
         >
           <ul className="flex flex-col gap-4">
@@ -179,7 +190,7 @@ function Navbar({ isDark = false, activeSection = 0, onNavigate }) {
           <a
             href="#club"
             onClick={(e) => handleNavClick(e, 2)}
-            className={`mt-5 inline-flex w-full items-center justify-center gap-2 border px-5 py-2.5 text-sm font-medium transition-colors duration-200 ${
+            className={`mt-5 inline-flex w-full items-center justify-center gap-2 border px-5 py-2.5 text-sm font-medium transition-colors duration-200 sm:hidden ${
               isDark
                 ? 'border-[#FAF9F6]/70 text-[#FAF9F6] hover:bg-[#FAF9F6] hover:text-[#141414]'
                 : 'border-[#1C1C1C] text-[#141414] hover:bg-[#141414] hover:text-[#FAF9F6]'

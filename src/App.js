@@ -50,7 +50,7 @@ function App() {
   }, []);
 
   return (
-    <div className="flex h-screen w-full flex-col overflow-hidden bg-[#FAF9F6] text-[#141414]">
+    <div className="h-viewport flex w-full flex-col overflow-hidden bg-[#FAF9F6] text-[#141414]">
       <LoadingScreen progress={totalProgress} isLoaded={allVideosLoaded} />
       {allVideosLoaded && (
         <Navbar

@@ -124,13 +124,13 @@ const Services = forwardRef(function Services(
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-transparent"
+          className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/35 md:bg-gradient-to-r md:from-black/80 md:via-black/40 md:to-transparent"
         />
       </div>
 
       {/* Left Editorial Copy Overlay */}
-      <div className="relative z-10 flex w-full flex-col justify-between px-6 py-10 md:px-12 lg:w-1/2 lg:py-12">
-        <div className="relative my-auto min-h-[300px] sm:min-h-[340px]">
+      <div className="relative z-10 flex w-full flex-col justify-between overflow-y-auto px-5 py-6 sm:px-8 sm:py-8 md:px-12 md:py-10 lg:w-1/2 lg:py-12">
+        <div className="relative my-auto min-h-[240px] sm:min-h-[300px] md:min-h-[340px]">
           {SERVICE_BEATS.map((beat, index) => {
             const isBeatActive = index === activeBeatIndex;
             return (
@@ -142,26 +142,26 @@ const Services = forwardRef(function Services(
                   : 'pointer-events-none absolute inset-0 -translate-y-2 opacity-0 duration-150'
                   }`}
               >
-                <div className="mb-6 flex items-center gap-3">
+                <div className="mb-4 flex items-center gap-3 sm:mb-6">
                   <span className="h-[1px] w-7 bg-[#B8864B]" aria-hidden="true" />
                   <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#C8C2B8]">
                     {beat.eyebrow}
                   </span>
                 </div>
 
-                <h2 className="text-5xl font-extrabold leading-[1.0] tracking-tight text-[#FAF9F6] sm:text-6xl lg:text-[4.5rem] xl:text-[5rem]">
+                <h2 className="text-[2.5rem] font-extrabold leading-[1.0] tracking-tight text-[#FAF9F6] sm:text-6xl lg:text-[4rem] xl:text-[4.5rem] 2xl:text-[5rem]">
                   <span className="block">{beat.titleTop}</span>
                   <span className="block font-serif font-normal italic tracking-normal">
                     {beat.titleItalic}
                   </span>
                 </h2>
 
-                <p className="mt-6 max-w-sm text-sm leading-relaxed text-[#D6D1C8] sm:text-base">
+                <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#D6D1C8] sm:mt-6 sm:text-base">
                   {beat.subtitle}
                 </p>
 
                 {beat.items.length > 0 && (
-                  <div className="mt-8 flex flex-col gap-4">
+                  <div className="mt-5 flex flex-col gap-3 sm:mt-8 sm:gap-4">
                     {beat.items.map((item) => (
                       <div key={item.label}>
                         <div className="text-sm font-semibold text-[#FAF9F6]">
@@ -186,7 +186,7 @@ const Services = forwardRef(function Services(
         </div>
 
         {/* Scroll cue */}
-        <div className="mt-8 flex items-center gap-2.5 text-xs text-[#C8C2B8] lg:mt-0">
+        <div className="mt-6 flex items-center gap-2.5 text-xs text-[#C8C2B8] sm:mt-8 lg:mt-0">
           <span
             className={`inline-block transition-transform duration-300 ${animProgress >= REST_PROGRESS ? 'animate-bounce' : 'translate-y-0.5 opacity-70'
               }`}

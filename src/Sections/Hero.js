@@ -74,19 +74,23 @@ const Hero = forwardRef(function Hero(
           data-ready={framesReady ? 'true' : 'false'}
           className="h-full w-full object-cover object-top opacity-35 mix-blend-multiply sm:opacity-50 lg:translate-x-[8%] lg:opacity-100 [mask-image:linear-gradient(to_right,transparent_0%,black_18%,black_94%,transparent_100%)]"
         />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#FAF9F6]/85 via-[#FAF9F6]/45 to-[#FAF9F6]/25 lg:hidden"
+        />
       </div>
 
       {/* Foreground Left Editorial Copy & CTA */}
-      <div className="relative z-10 flex w-full flex-col justify-between px-6 py-10 md:px-12 lg:w-1/2 lg:py-12">
+      <div className="relative z-10 flex w-full flex-col justify-between overflow-y-auto px-5 py-6 sm:px-8 sm:py-8 md:px-12 md:py-10 lg:w-1/2 lg:py-12">
         <div className="my-auto flex flex-col items-start">
-          <div className="mb-6 flex items-center gap-3">
+          <div className="mb-4 flex items-center gap-3 sm:mb-6">
             <span className="h-[1px] w-7 bg-[#B8864B]" aria-hidden="true" />
             <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#5A5752]">
               Good hair. Better days.
             </span>
           </div>
 
-          <h1 className="text-5xl font-extrabold leading-[1.0] tracking-tight text-[#141414] sm:text-6xl lg:text-[4.75rem] xl:text-[5.25rem]">
+          <h1 className="text-[2.5rem] font-extrabold leading-[1.0] tracking-tight text-[#141414] sm:text-6xl lg:text-[4rem] xl:text-[4.75rem] 2xl:text-[5.25rem]">
             <span className="block">A little off.</span>
             <span className="block">A lot</span>
             <span className="block font-serif font-normal italic tracking-normal">
@@ -102,13 +106,13 @@ const Hero = forwardRef(function Hero(
                 : 'translate-y-0 opacity-100'
             }`}
           >
-            <p className="mt-6 max-w-sm text-sm leading-relaxed text-[#5A5752] sm:text-base">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#5A5752] sm:mt-6 sm:text-base">
               Precision cuts. Considered grooming.
               <br />
               A fresh start, without the small talk.
             </p>
 
-            <div className="mt-8 flex flex-col items-start gap-3">
+            <div className="mt-6 flex flex-col items-start gap-3 sm:mt-8">
               <button
                 type="button"
                 onClick={onNavigateToServices}
@@ -144,7 +148,7 @@ const Hero = forwardRef(function Hero(
           type="button"
           onClick={onNavigateToServices}
           tabIndex={isActive ? 0 : -1}
-          className="mt-8 flex items-center gap-2.5 text-left text-xs text-[#7A756E] transition-opacity hover:opacity-80 lg:mt-0"
+          className="mt-6 flex items-center gap-2.5 text-left text-xs text-[#7A756E] transition-opacity hover:opacity-80 sm:mt-8 lg:mt-0"
         >
           <span
             className={`inline-block transition-transform duration-300 ${

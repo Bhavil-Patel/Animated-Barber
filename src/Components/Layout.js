@@ -8,6 +8,23 @@ const WHEEL_THRESHOLD = 12;
 const TOUCH_THRESHOLD = 36;
 const TRANSITION_COOLDOWN_MS = 300;
 
+function canScrollContainer(target, deltaY) {
+  let el = target instanceof Element ? target : null;
+  while (el && el !== document.body) {
+    const { overflowY } = window.getComputedStyle(el);
+    if ((overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+      if (deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) {
+        return true;
+      }
+      if (deltaY < 0 && el.scrollTop > 1) {
+        return true;
+      }
+    }
+    el = el.parentElement;
+  }
+  return false;
+}
+
 function Layout({
   isReady,
   navigateRef,
@@ -90,6 +107,9 @@ function Layout({
     if (!isReady) return undefined;
 
     const handleWheel = (e) => {
+      if (canScrollContainer(e.target, e.deltaY)) {
+        return;
+      }
       e.preventDefault();
       if (isTransitioningRef.current || Date.now() < cooldownUntilRef.current) {
         return;
@@ -119,6 +139,7 @@ function Layout({
 
       const deltaY = startY - endY;
       if (Math.abs(deltaY) < TOUCH_THRESHOLD) return;
+      if (canScrollContainer(e.target, deltaY)) return;
 
       const next = deltaY > 0 ? activeSectionRef.current + 1 : activeSectionRef.current - 1;
       goToSection(next);
