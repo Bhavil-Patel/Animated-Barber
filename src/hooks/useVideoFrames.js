@@ -26,9 +26,16 @@ function keyOutWhiteBackground(ctx, width, height) {
 
 function isFrameEmpty(ctx, width, height) {
   const data = ctx.getImageData(0, 0, width, height).data;
+  let opaqueSamples = 0;
+  const totalSamples = Math.ceil(data.length / 16);
+  const threshold = Math.max(2, Math.floor(totalSamples * 0.001));
+
   for (let i = 3; i < data.length; i += 16) {
-    if (data[i] > 16) {
-      return false;
+    if (data[i] > 128) {
+      opaqueSamples += 1;
+      if (opaqueSamples >= threshold) {
+        return false;
+      }
     }
   }
   return true;

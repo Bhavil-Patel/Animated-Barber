@@ -1,4 +1,10 @@
-import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import React, {
+  forwardRef,
+  useCallback,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import gsap from 'gsap';
 import heroVideo from '../Assets/Videos/Hero-video.mp4';
 import { useVideoFrames } from '../hooks/useVideoFrames';
@@ -10,8 +16,8 @@ const Hero = forwardRef(function Hero(
   ref
 ) {
   const tweenRef = useRef(null);
-  const progressRef = useRef(0);
   const [isExiting, setIsExiting] = useState(false);
+  const [isCanvasHidden, setIsCanvasHidden] = useState(false);
 
   const { canvasRef, framesReady, drawProgress, clearCanvas } = useVideoFrames({
     src: heroVideo,
@@ -21,84 +27,105 @@ const Hero = forwardRef(function Hero(
     onLoaded: onVideoLoaded,
   });
 
-  const animateZoom = (targetScale, duration = 0.7, ease = 'power2.inOut') =>
-    new Promise((resolve) => {
-      const target = canvasRef.current;
-      if (!target) {
-        resolve();
-        return;
-      }
-      gsap.killTweensOf(target);
-      gsap.to(target, {
-        scale: targetScale,
-        duration,
-        ease,
-        onComplete: resolve,
-      });
-    });
+  const hideAndClearCanvas = useCallback(() => {
+    clearCanvas();
+    if (canvasRef.current) {
+      canvasRef.current.style.visibility = 'hidden';
+      canvasRef.current.style.opacity = '0';
+    }
+    setIsCanvasHidden(true);
+  }, [clearCanvas, canvasRef]);
 
-  const animateTo = (from, to, duration, ease = 'power1.inOut', { clearOnComplete = false } = {}) =>
-    new Promise((resolve) => {
-      if (tweenRef.current) {
-        tweenRef.current.kill();
-      }
-      const proxy = { progress: from };
-      progressRef.current = from;
-      drawProgress(from);
+  const showCanvas = useCallback(() => {
+    if (canvasRef.current) {
+      canvasRef.current.style.visibility = 'visible';
+      canvasRef.current.style.opacity = '1';
+    }
+    setIsCanvasHidden(false);
+  }, [canvasRef]);
 
-      tweenRef.current = gsap.to(proxy, {
-        progress: to,
-        duration,
-        ease,
-        onUpdate: () => {
-          progressRef.current = proxy.progress;
-          drawProgress(proxy.progress);
-        },
-        onComplete: () => {
-          tweenRef.current = null;
-          if (clearOnComplete) {
-            clearCanvas();
-            if (canvasRef.current) {
-              canvasRef.current.style.opacity = '0';
-            }
-          }
+  const animateZoom = useCallback(
+    (targetScale, duration = 0.7, ease = 'power2.inOut') =>
+      new Promise((resolve) => {
+        const target = canvasRef.current;
+        if (!target) {
           resolve();
-        },
-      });
-    });
+          return;
+        }
+        gsap.killTweensOf(target);
+        gsap.to(target, {
+          scale: targetScale,
+          duration,
+          ease,
+          onComplete: resolve,
+        });
+      }),
+    [canvasRef]
+  );
 
-  useImperativeHandle(ref, () => ({
-    playExit: async () => {
-      setIsExiting(true);
-      if (canvasRef.current) {
-        canvasRef.current.style.opacity = '1';
-      }
-      const zoomPromise = animateZoom(EXIT_ZOOM_SCALE, 0.7, 'power2.inOut');
-      await new Promise((resolve) => setTimeout(resolve, 150));
-      await Promise.all([
-        zoomPromise,
-        animateTo(0, 1, 1.75, 'none', { clearOnComplete: true }),
-      ]);
-      clearCanvas();
-    },
-    playEnterFromNext: async () => {
-      if (canvasRef.current) {
-        canvasRef.current.style.opacity = '1';
-        gsap.set(canvasRef.current, { scale: EXIT_ZOOM_SCALE });
-      }
-      const videoPromise = animateTo(1, 0, 1.75, 'none');
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-      setIsExiting(false);
-      await Promise.all([videoPromise, animateZoom(1, 0.7, 'power2.inOut')]);
-    },
-  }));
+  const animateSequence = useCallback(
+    (from, to, duration, { hideOnComplete = false } = {}) =>
+      new Promise((resolve) => {
+        if (tweenRef.current) {
+          tweenRef.current.kill();
+        }
+        const proxy = { progress: from };
+        drawProgress(from);
+
+        tweenRef.current = gsap.to(proxy, {
+          progress: to,
+          duration,
+          ease: 'none',
+          onUpdate: () => {
+            drawProgress(proxy.progress);
+          },
+          onComplete: () => {
+            tweenRef.current = null;
+            if (hideOnComplete) {
+              hideAndClearCanvas();
+            }
+            resolve();
+          },
+        });
+      }),
+    [drawProgress, hideAndClearCanvas]
+  );
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      playExit: async () => {
+        setIsExiting(true);
+        showCanvas();
+        const zoomPromise = animateZoom(EXIT_ZOOM_SCALE, 0.7, 'power2.inOut');
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        await Promise.all([
+          zoomPromise,
+          animateSequence(0, 1, 1.75, { hideOnComplete: true }),
+        ]);
+        hideAndClearCanvas();
+      },
+      playEnterFromNext: async () => {
+        if (canvasRef.current) {
+          gsap.set(canvasRef.current, { scale: EXIT_ZOOM_SCALE });
+        }
+        showCanvas();
+        const videoPromise = animateSequence(1, 0, 1.75);
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        setIsExiting(false);
+        await Promise.all([videoPromise, animateZoom(1, 0.7, 'power2.inOut')]);
+      },
+    }),
+    [animateSequence, animateZoom, canvasRef, hideAndClearCanvas, showCanvas]
+  );
 
   return (
     <section
       id="craft"
       aria-hidden={!isActive}
-      className={`absolute inset-0 flex h-full w-full flex-col overflow-hidden bg-[#FAF9F6] text-[#141414] transition-opacity duration-300 lg:flex-row ${isActive ? 'z-20 opacity-100' : 'pointer-events-none z-0 opacity-0'
-        }`}
+      className={`absolute inset-0 flex h-full w-full flex-col overflow-hidden bg-[#FAF9F6] text-[#141414] transition-opacity duration-300 lg:flex-row ${
+        isActive ? 'z-20 opacity-100' : 'pointer-events-none z-0 opacity-0'
+      }`}
     >
       {/* Left Part: Editorial Copy & CTA */}
       <div className="relative z-10 flex w-full shrink-0 flex-col justify-between px-6 pt-5 pb-3 sm:px-10 sm:pt-8 sm:pb-4 md:px-12 lg:h-full lg:w-1/2 lg:py-12">
@@ -120,10 +147,11 @@ const Hero = forwardRef(function Hero(
 
           <div
             aria-hidden={isExiting}
-            className={`transition-all duration-300 ${isExiting
-              ? 'pointer-events-none -translate-y-2 opacity-0'
-              : 'translate-y-0 opacity-100'
-              }`}
+            className={`transition-all duration-300 ${
+              isExiting
+                ? 'pointer-events-none -translate-y-2 opacity-0'
+                : 'translate-y-0 opacity-100'
+            }`}
           >
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#5A5752] sm:mt-5 sm:text-base lg:mt-6">
               Precision cuts. Considered grooming.
@@ -170,8 +198,9 @@ const Hero = forwardRef(function Hero(
           className="mt-3 flex items-center gap-2.5 text-left text-xs text-[#7A756E] transition-opacity hover:opacity-80 sm:mt-5 lg:mt-0"
         >
           <span
-            className={`inline-block transition-transform duration-300 ${isExiting ? 'translate-y-0.5 opacity-60' : 'animate-bounce'
-              }`}
+            className={`inline-block transition-transform duration-300 ${
+              isExiting ? 'translate-y-0.5 opacity-60' : 'animate-bounce'
+            }`}
             aria-hidden="true"
           >
             ↓
@@ -181,7 +210,11 @@ const Hero = forwardRef(function Hero(
       </div>
 
       {/* Right Part: Video Frame Fitted to Height */}
-      <div className="pointer-events-none relative flex min-h-0 w-full flex-1 items-center lg:h-full lg:w-1/2">
+      <div
+        className={`pointer-events-none relative flex min-h-0 w-full flex-1 items-center lg:h-full lg:w-1/2 ${
+          isCanvasHidden ? 'invisible opacity-0' : 'visible opacity-100'
+        }`}
+      >
         <canvas
           ref={canvasRef}
           aria-label="Haircut transformation sequence"
