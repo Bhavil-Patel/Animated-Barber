@@ -12,6 +12,7 @@ const Hero = forwardRef(function Hero(
   const tweenRef = useRef(null);
   const progressRef = useRef(0);
   const [isExiting, setIsExiting] = useState(false);
+  const [isCanvasHidden, setIsCanvasHidden] = useState(false);
 
   const { canvasRef, framesReady, drawProgress, clearCanvas } = useVideoFrames({
     src: heroVideo,
@@ -65,15 +66,18 @@ const Hero = forwardRef(function Hero(
   useImperativeHandle(ref, () => ({
     playExit: async () => {
       setIsExiting(true);
+      setIsCanvasHidden(false);
       const zoomPromise = animateZoom(EXIT_ZOOM_SCALE, 0.7, 'power2.inOut');
       await new Promise((resolve) => setTimeout(resolve, 150));
       await Promise.all([zoomPromise, animateTo(0, 1, 1.75, 'none')]);
       clearCanvas();
+      setIsCanvasHidden(true);
     },
     playEnterFromNext: async () => {
       if (canvasRef.current) {
         gsap.set(canvasRef.current, { scale: EXIT_ZOOM_SCALE });
       }
+      setIsCanvasHidden(false);
       const videoPromise = animateTo(1, 0, 1.75, 'none');
       await new Promise((resolve) => setTimeout(resolve, 1200));
       setIsExiting(false);
@@ -177,7 +181,9 @@ const Hero = forwardRef(function Hero(
           ref={canvasRef}
           aria-label="Haircut transformation sequence"
           data-ready={framesReady ? 'true' : 'false'}
-          className="h-full w-auto max-w-none origin-[50%_18%] mix-blend-multiply"
+          className={`h-full w-auto max-w-none origin-[50%_18%] mix-blend-multiply ${
+            isCanvasHidden ? 'opacity-0' : 'opacity-100'
+          }`}
         />
       </div>
     </section>
