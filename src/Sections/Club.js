@@ -13,6 +13,7 @@ const Club = forwardRef(function Club(
   const { canvasRef, framesReady, drawProgress } = useVideoFrames({
     src: clubVideo,
     targetFps: 30,
+    maxWidth: 960,
     keyOutWhite: true,
     onProgress: onVideoProgress,
     onLoaded: onVideoLoaded,

@@ -16,6 +16,7 @@ const Hero = forwardRef(function Hero(
   const { canvasRef, framesReady, drawProgress } = useVideoFrames({
     src: heroVideo,
     targetFps: 24,
+    maxWidth: 720,
     keyOutWhite: true,
     onProgress: onVideoProgress,
     onLoaded: onVideoLoaded,
