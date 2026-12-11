@@ -25,7 +25,10 @@ function keyOutWhiteBackground(ctx, width, height) {
 }
 
 function isFrameEmpty(ctx, width, height) {
-  const data = ctx.getImageData(0, 0, width, height).data;
+  // Inspect the upper 90% of the frame so a bottom trapdoor/cutout edge
+  // doesn't prevent detecting that the subject has exited the viewport.
+  const inspectHeight = Math.max(1, Math.floor(height * 0.9));
+  const data = ctx.getImageData(0, 0, width, inspectHeight).data;
   let opaqueSamples = 0;
   const totalSamples = Math.ceil(data.length / 16);
   const threshold = Math.max(2, Math.floor(totalSamples * 0.001));
@@ -170,7 +173,7 @@ export function useVideoFrames({
               offCtx.drawImage(video, 0, 0, width, height);
               if (keyOutWhite) {
                 keyOutWhiteBackground(offCtx, width, height);
-                if (i > totalFrames * 0.5 && isFrameEmpty(offCtx, width, height)) {
+                if (i > totalFrames * 0.45 && isFrameEmpty(offCtx, width, height)) {
                   offCtx.clearRect(0, 0, width, height);
                   hasExited = true;
                 }
