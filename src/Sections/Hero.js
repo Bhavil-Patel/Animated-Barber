@@ -13,7 +13,7 @@ const Hero = forwardRef(function Hero(
   const progressRef = useRef(0);
   const [isExiting, setIsExiting] = useState(false);
 
-  const { canvasRef, framesReady, drawProgress } = useVideoFrames({
+  const { canvasRef, framesReady, drawProgress, clearCanvas } = useVideoFrames({
     src: heroVideo,
     targetFps: 24,
     keyOutWhite: true,
@@ -37,7 +37,7 @@ const Hero = forwardRef(function Hero(
       });
     });
 
-  const animateTo = (from, to, duration, ease = 'power1.inOut') =>
+  const animateTo = (from, to, duration, ease = 'power1.inOut', { clearOnComplete = false } = {}) =>
     new Promise((resolve) => {
       if (tweenRef.current) {
         tweenRef.current.kill();
@@ -56,6 +56,12 @@ const Hero = forwardRef(function Hero(
         },
         onComplete: () => {
           tweenRef.current = null;
+          if (clearOnComplete) {
+            clearCanvas();
+            if (canvasRef.current) {
+              canvasRef.current.style.opacity = '0';
+            }
+          }
           resolve();
         },
       });
@@ -64,12 +70,20 @@ const Hero = forwardRef(function Hero(
   useImperativeHandle(ref, () => ({
     playExit: async () => {
       setIsExiting(true);
+      if (canvasRef.current) {
+        canvasRef.current.style.opacity = '1';
+      }
       const zoomPromise = animateZoom(EXIT_ZOOM_SCALE, 0.7, 'power2.inOut');
       await new Promise((resolve) => setTimeout(resolve, 150));
-      await Promise.all([zoomPromise, animateTo(0, 1, 1.75, 'none')]);
+      await Promise.all([
+        zoomPromise,
+        animateTo(0, 1, 1.75, 'none', { clearOnComplete: true }),
+      ]);
+      clearCanvas();
     },
     playEnterFromNext: async () => {
       if (canvasRef.current) {
+        canvasRef.current.style.opacity = '1';
         gsap.set(canvasRef.current, { scale: EXIT_ZOOM_SCALE });
       }
       const videoPromise = animateTo(1, 0, 1.75, 'none');

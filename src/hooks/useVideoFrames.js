@@ -24,6 +24,16 @@ function keyOutWhiteBackground(ctx, width, height) {
   ctx.putImageData(imageData, 0, 0);
 }
 
+function isFrameEmpty(ctx, width, height) {
+  const data = ctx.getImageData(0, 0, width, height).data;
+  for (let i = 3; i < data.length; i += 16) {
+    if (data[i] > 16) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /**
  * Extracts frames from a video source into offscreen canvases for instant
  * forward and reverse playback without browser video seek-lag.
@@ -72,6 +82,16 @@ export function useVideoFrames({
     currentFrameRef.current = clampedIndex;
   }, []);
 
+  const clearCanvas = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    currentFrameRef.current = -1;
+  }, []);
+
   const drawProgress = useCallback(
     (progress) => {
       const frames = framesRef.current;
@@ -118,28 +138,36 @@ export function useVideoFrames({
         const totalFrames = Math.max(24, Math.round(duration * targetFps));
         const maxTime = Math.max(0, duration - 0.02);
         const extracted = [];
+        let hasExited = false;
 
         for (let i = 0; i < totalFrames; i += 1) {
           if (cancelled) return;
 
-          const time = totalFrames > 1 ? (i / (totalFrames - 1)) * maxTime : 0;
-          if (Math.abs(video.currentTime - time) > 0.001) {
-            video.currentTime = time;
-            await waitForEvent(video, 'seeked');
-            if (cancelled) return;
-          }
-
           const offscreen = document.createElement('canvas');
           offscreen.width = width;
           offscreen.height = height;
-          const offCtx = offscreen.getContext(
-            '2d',
-            keyOutWhite ? { willReadFrequently: true } : undefined
-          );
-          if (offCtx) {
-            offCtx.drawImage(video, 0, 0, width, height);
-            if (keyOutWhite) {
-              keyOutWhiteBackground(offCtx, width, height);
+
+          if (!hasExited) {
+            const time = totalFrames > 1 ? (i / (totalFrames - 1)) * maxTime : 0;
+            if (Math.abs(video.currentTime - time) > 0.001) {
+              video.currentTime = time;
+              await waitForEvent(video, 'seeked');
+              if (cancelled) return;
+            }
+
+            const offCtx = offscreen.getContext(
+              '2d',
+              keyOutWhite ? { willReadFrequently: true } : undefined
+            );
+            if (offCtx) {
+              offCtx.drawImage(video, 0, 0, width, height);
+              if (keyOutWhite) {
+                keyOutWhiteBackground(offCtx, width, height);
+                if (i > totalFrames * 0.5 && isFrameEmpty(offCtx, width, height)) {
+                  offCtx.clearRect(0, 0, width, height);
+                  hasExited = true;
+                }
+              }
             }
           }
 
@@ -178,5 +206,6 @@ export function useVideoFrames({
     canvasRef,
     framesReady,
     drawProgress,
+    clearCanvas,
   };
 }
