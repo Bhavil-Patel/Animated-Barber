@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import heroVideo from '../Assets/Videos/Hero-video.mp4';
 import { useVideoFrames } from '../hooks/useVideoFrames';
 
-const EXIT_ZOOM_SCALE = 1.65;
+const EXIT_ZOOM_SCALE = 1.8;
 
 const Hero = forwardRef(function Hero(
   { isActive, onNavigateToServices, onVideoProgress, onVideoLoaded },
@@ -37,12 +37,6 @@ const Hero = forwardRef(function Hero(
       });
     });
 
-  const updateCanvasVisibility = (progress) => {
-    if (!canvasRef.current) return;
-    const opacity = progress <= 0.85 ? 1 : Math.max(0, Math.min(1, (1 - progress) / 0.15));
-    canvasRef.current.style.opacity = String(opacity);
-  };
-
   const animateTo = (from, to, duration, ease = 'power1.inOut') =>
     new Promise((resolve) => {
       if (tweenRef.current) {
@@ -51,7 +45,6 @@ const Hero = forwardRef(function Hero(
       const proxy = { progress: from };
       progressRef.current = from;
       drawProgress(from);
-      updateCanvasVisibility(from);
 
       tweenRef.current = gsap.to(proxy, {
         progress: to,
@@ -60,7 +53,6 @@ const Hero = forwardRef(function Hero(
         onUpdate: () => {
           progressRef.current = proxy.progress;
           drawProgress(proxy.progress);
-          updateCanvasVisibility(proxy.progress);
         },
         onComplete: () => {
           tweenRef.current = null;
@@ -183,7 +175,7 @@ const Hero = forwardRef(function Hero(
           ref={canvasRef}
           aria-label="Haircut transformation sequence"
           data-ready={framesReady ? 'true' : 'false'}
-          className="h-full w-auto max-w-none origin-[50%_14%] mix-blend-multiply"
+          className="h-full w-auto max-w-none origin-[50%_18%] mix-blend-multiply"
         />
       </div>
     </section>
