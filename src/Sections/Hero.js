@@ -7,11 +7,15 @@ const VIDEO_SPEED = 0.5;
 const EXIT_DURATION = 0.85 / VIDEO_SPEED;
 const ENTER_DURATION = 0.85 / VIDEO_SPEED;
 
+const EXIT_ZOOM_PX = 270;
+const ZOOM_DURATION = 0.55;
+
 const Hero = forwardRef(function Hero(
   { isActive, onNavigateToServices, onVideoProgress, onVideoLoaded },
   ref
 ) {
   const tweenRef = useRef(null);
+  const zoomRef = useRef(null);
   const progressRef = useRef(0);
   const [isExiting, setIsExiting] = useState(false);
 
@@ -22,6 +26,27 @@ const Hero = forwardRef(function Hero(
     onProgress: onVideoProgress,
     onLoaded: onVideoLoaded,
   });
+
+  const getZoomScale = () => {
+    const height = zoomRef.current?.clientHeight || 800;
+    return (height + EXIT_ZOOM_PX) / height;
+  };
+
+  const animateZoom = (targetScale, duration = ZOOM_DURATION, ease = 'power2.inOut') =>
+    new Promise((resolve) => {
+      const target = zoomRef.current;
+      if (!target) {
+        resolve();
+        return;
+      }
+      gsap.killTweensOf(target);
+      gsap.to(target, {
+        scale: targetScale,
+        duration,
+        ease,
+        onComplete: resolve,
+      });
+    });
 
   const animateTo = (from, to, duration, ease = 'power1.inOut') =>
     new Promise((resolve) => {
@@ -50,11 +75,19 @@ const Hero = forwardRef(function Hero(
   useImperativeHandle(ref, () => ({
     playExit: async () => {
       setIsExiting(true);
-      await animateTo(0, 1, EXIT_DURATION, 'none');
+      const zoomPromise = animateZoom(getZoomScale(), ZOOM_DURATION, 'power2.inOut');
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      await Promise.all([zoomPromise, animateTo(0, 1, EXIT_DURATION, 'none')]);
     },
     playEnterFromNext: async () => {
+      if (zoomRef.current) {
+        gsap.set(zoomRef.current, { scale: getZoomScale() });
+      }
+      const videoPromise = animateTo(1, 0, ENTER_DURATION, 'none');
+      const zoomOutDelay = Math.max(0, (ENTER_DURATION - ZOOM_DURATION) * 1000);
+      await new Promise((resolve) => setTimeout(resolve, zoomOutDelay));
       setIsExiting(false);
-      await animateTo(1, 0, ENTER_DURATION, 'none');
+      await Promise.all([videoPromise, animateZoom(1, ZOOM_DURATION, 'power2.inOut')]);
     },
   }));
 
@@ -62,18 +95,18 @@ const Hero = forwardRef(function Hero(
     <section
       id="craft"
       aria-hidden={!isActive}
-      className={`absolute inset-0 flex h-full w-full items-stretch overflow-hidden bg-[#FAF9F6] text-[#141414] transition-opacity duration-300 ${
-        isActive ? 'z-20 opacity-100' : 'pointer-events-none z-0 opacity-0'
-      }`}
+      className={`absolute inset-0 flex h-full w-full items-stretch overflow-hidden bg-[#FAF9F6] text-[#141414] transition-opacity duration-300 ${isActive ? 'z-20 opacity-100' : 'pointer-events-none z-0 opacity-0'}`}
     >
       {/* Full-Screen Video Frame Background */}
       <div className="pointer-events-none absolute inset-0">
-        <canvas
-          ref={canvasRef}
-          aria-label="Haircut transformation sequence"
-          data-ready={framesReady ? 'true' : 'false'}
-          className="h-full w-full object-cover object-top opacity-35 mix-blend-multiply sm:opacity-50 lg:translate-x-[8%] lg:opacity-100 [mask-image:linear-gradient(to_right,transparent_0%,black_18%,black_94%,transparent_100%)]"
-        />
+        <div ref={zoomRef} className="h-full w-full origin-[58%_15%]">
+          <canvas
+            ref={canvasRef}
+            aria-label="Haircut transformation sequence"
+            data-ready={framesReady ? 'true' : 'false'}
+            className="h-full w-full object-cover object-top opacity-35 mix-blend-multiply sm:opacity-50 lg:translate-x-[8%] lg:opacity-100 [mask-image:linear-gradient(to_right,transparent_0%,black_18%,black_94%,transparent_100%)]"
+          />
+        </div>
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-t from-[#FAF9F6]/85 via-[#FAF9F6]/45 to-[#FAF9F6]/25 lg:hidden"
@@ -100,11 +133,10 @@ const Hero = forwardRef(function Hero(
 
           <div
             aria-hidden={isExiting}
-            className={`transition-all duration-300 ${
-              isExiting
-                ? 'pointer-events-none -translate-y-2 opacity-0'
-                : 'translate-y-0 opacity-100'
-            }`}
+            className={`transition-all duration-300 ${isExiting
+              ? 'pointer-events-none -translate-y-2 opacity-0'
+              : 'translate-y-0 opacity-100'
+              }`}
           >
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#5A5752] sm:mt-6 sm:text-base">
               Precision cuts. Considered grooming.
@@ -151,9 +183,8 @@ const Hero = forwardRef(function Hero(
           className="mt-6 flex items-center gap-2.5 text-left text-xs text-[#7A756E] transition-opacity hover:opacity-80 sm:mt-8 lg:mt-0"
         >
           <span
-            className={`inline-block transition-transform duration-300 ${
-              isExiting ? 'translate-y-0.5 opacity-60' : 'animate-bounce'
-            }`}
+            className={`inline-block transition-transform duration-300 ${isExiting ? 'translate-y-0.5 opacity-60' : 'animate-bounce'
+              }`}
             aria-hidden="true"
           >
             ↓
